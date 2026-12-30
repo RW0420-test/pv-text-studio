@@ -2,6 +2,8 @@
 
 在瀏覽器裡製作日系 PV 風格的歌詞動畫。匯入影片、圖片或音樂，貼上歌詞，套用文字特效，再匯出成影片。檔案只在你的裝置上處理，不會上傳。
 
+線上使用：https://rw0420-test.github.io/pv-text-studio/
+
 ## 功能
 
 - 41 種文字動畫，分成交錯、位移、動感、抒情、風格五組
@@ -45,6 +47,8 @@ python3 -m http.server 8000
 | Ctrl+Z / Ctrl+Shift+Z | 復原、重做 |
 
 ## 第三方元件
+
+授權條款全文在 `THIRD_PARTY_LICENSES.txt`。
 
 - [onnxruntime-web](https://github.com/microsoft/onnxruntime)（MIT）
 - [U²-Net](https://github.com/xuebinqin/U-2-Net)（Apache 2.0）
