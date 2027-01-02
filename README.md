@@ -12,6 +12,7 @@
 - 貼上 LRC 或 SRT 會自動讀取時間，也能跟著音樂打點
 - 文字走到人物後面（自動去背）、跟著畫面移動
 - 匯出最高 1440p、60 fps
+- 用 Google 帳號登入，把所有專案存到雲端，換裝置也能接著做
 - 儲存多個專案，也能下載成專案檔再打開（影片、圖片和音樂檔案不會存進專案）
 
 ## 使用方式
@@ -31,7 +32,7 @@ python3 -m http.server 8000
 | 檔案 | 內容 |
 | --- | --- |
 | `index.html` | 整個程式 |
-| `firestore.rules` | Google 登入儲存專案用的 Firebase 存取規則（尚未啟用） |
+| `firestore.rules` | Google 登入儲存專案用的 Firebase 存取規則，要貼到 Firebase 後台才會生效 |
 | `seg-model.js`、`seg-model-lite.js` | 人物去背模型（U²-Net 小型版） |
 | `seg-wasm.js`、`seg-wasm-gpu.js` | onnxruntime-web 1.17.3 的執行檔 |
 

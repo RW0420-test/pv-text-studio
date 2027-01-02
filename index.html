@@ -842,7 +842,7 @@ addEventListener('storage',e=>{if(!P||!e.key?.startsWith(PK))return;if(e.key===P
 
 /* ---------- Google 登入與同步 ----------
 CFG 是 Firebase 網頁設定，本來就是公開的；資料由 firestore.rules 保護，只有本人能讀寫。 */
-const CFG=null;
+const CFG={apiKey:'AIzaSyBLxCnMgVw4iX4oIj4RGnPmfmPMgstSqZE',authDomain:'pv-text-studio.firebaseapp.com',projectId:'pv-text-studio',storageBucket:'pv-text-studio.firebasestorage.app',messagingSenderId:'212535288176',appId:'1:212535288176:web:8dd697967d776c9123efb5'};
 const CLOUD=CFG&&/^(rw0420-test\.github\.io|localhost)$/.test(location.hostname)?CFG:null;
 let fb=null,fbP=null,fbBad=false,lost=false,signing=false,syT=0;const sy={busy:false,next:0,err:'',at:0};
 function fbLoad(){return fbP??=(async()=>{fbBad=false;const[a,b,c]=await Promise.all(['app','auth','firestore-lite'].map(n=>import(`https://www.gstatic.com/firebasejs/13.5.1/firebase-${n}.js`)));const app=a.initializeApp(CLOUD),auth=b.getAuth(app),db=c.getFirestore(app);auth.languageCode='zh-TW';if(CLOUD.emu){b.connectAuthEmulator(auth,'http://localhost:9099',{disableWarnings:true});c.connectFirestoreEmulator(db,'localhost',8080)}fb={...b,...c,auth,db};b.onAuthStateChanged(auth,onUser);drawP()})().catch(e=>{fbP=null;fbBad=true;drawP();throw e})}
