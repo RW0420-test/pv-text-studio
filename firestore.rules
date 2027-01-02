@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 每個人只能讀寫自己的專案
+    match /users/{uid}/projects/{id} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'up', 'rev', 'media', 'data'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.rev is int
+        && request.resource.data.up is number
+        && request.resource.data.media is list && request.resource.data.media.size() <= 20
+        && request.resource.data.data is string && request.resource.data.data.size() <= 1000000;
+    }
+  }
+}
