@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>文字PV工房</title>
-<meta name="claude:search" content="日系 PV 風格的文字特效影片編輯器。匯入影片、貼上歌詞、跟著音樂打點，套用四十一種歌詞動態（長距交錯、左右交錯、拉鍊、虛實交錯、推擠換句、切開錯位、水波扭曲、甩入、碎裂、隧道、急停、斜入、先大後全、微光、墨染、花散、穿幕、衝擊等），並讓文字走到人物後面、跟著畫面移動，文字後面還能加水波、方框、菱形等圖形，再匯出成 MP4。可以儲存多個專案，隨時切換。介面像剪輯軟體：左邊素材、中間預覽、右邊文字後製、下方時間軸，可以剪下、複製、貼上、分割、刪除空隙和開關磁吸，深色底。也稱 lyric video maker、kinetic typography、リリックモーション。">
+<meta name="claude:search" content="日系 PV 風格的文字特效影片編輯器。匯入影片、貼上歌詞、跟著音樂打點，套用四十一種歌詞動態（長距交錯、左右交錯、拉鍊、虛實交錯、推擠換句、切開錯位、水波扭曲、甩入、碎裂、隧道、急停、斜入、先大後全、微光、墨染、花散、穿幕、衝擊等），並讓文字走到人物後面、跟著畫面移動，文字後面還能加水波、方框、菱形等圖形，再匯出成 MP4。可以儲存多個專案，隨時切換。時間軸可以用滑鼠框選多句文字，一次修改字型、顏色和動畫。介面像剪輯軟體：左邊素材、中間預覽、右邊文字後製、下方時間軸，可以剪下、複製、貼上、分割、刪除空隙和開關磁吸，深色底。也稱 lyric video maker、kinetic typography、リリックモーション。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <style>
@@ -123,12 +123,15 @@ output{float:right;font-variant-numeric:tabular-nums;color:var(--dim)}
 #fx canvas,#shapes canvas{width:100%;display:block;background:#2b3a86}
 #props{display:flex;flex-direction:column;flex:1;overflow:hidden}
 #nosel{padding:24px 18px;color:var(--dim);margin:0}
+#many{margin:0;padding:9px 14px;background:var(--clip);color:#fff;font-size:13px;font-weight:700;flex:none}
+.mix>span:first-child::before,.mix:not(:has(>span))::before{content:"各句不同";float:right;margin-left:8px;padding:0 6px;border-radius:3px;background:#6f8cff40;font-size:12px;line-height:18px;color:var(--ink)}.mix output{display:none}
 #foot{padding:9px 14px;border-top:1px solid var(--line);flex:none}#foot button{width:100%}
 @media(max-width:779px){#props{overflow:visible}.pane{overflow:visible}}
 </style>
 <aside id="side" class="panel">
   <p id="nosel">在畫面或時間軸上點一句文字，這裡就會出現字型、大小和動畫特效。還沒有文字的話，從左邊新增。</p>
   <div id="props">
+  <p id="many" role="status" hidden></p>
   <div class="tabs" role="tablist"><button role="tab" data-tab="txt">文字</button><button role="tab" data-tab="fxp">動畫特效</button><button role="tab" data-tab="shp">圖形</button><button role="tab" data-tab="scn">融景</button></div>
   <section class="pane" id="p-txt">
     <label>文字<textarea id="c-text" rows="2"></textarea></label>
@@ -187,6 +190,7 @@ output{float:right;font-variant-numeric:tabular-nums;color:var(--dim)}
 .clip{position:absolute;height:24px;line-height:24px;background:var(--clip);color:#fff;border-radius:3px;font-size:13px;font-weight:700;padding:0 10px;overflow:hidden;white-space:nowrap;cursor:grab;touch-action:none;user-select:none}
 .clip.sh{background:#1f8a70}.clip.on{background:var(--acc);z-index:2}
 .clip.on.main{box-shadow:inset 0 0 0 2px #fff}
+#box{position:absolute;z-index:4;border:1px solid #fff;background:#6f8cff40;pointer-events:none}
 #gap{position:absolute;top:25px;height:78px;border:1px dashed var(--acc);background:repeating-linear-gradient(135deg,#ff4b3340 0 6px,transparent 6px 12px);pointer-events:none}
 .bar hr{width:1px;height:22px;margin:0 3px;border:0;background:var(--line)}
 #menu{position:fixed;z-index:30;min-width:210px;padding:5px;background:var(--soft);border:1px solid var(--line);border-radius:6px;box-shadow:0 10px 30px #0009;display:grid}
@@ -200,7 +204,7 @@ output{float:right;font-variant-numeric:tabular-nums;color:var(--dim)}
     <label title="拖曳時對齊節拍、前後句和播放位置"><input type="checkbox" id="snap" checked>吸附節拍</label>
     <label>縮放<input type="range" id="zoom" min="0" max="100" value="0"></label></div>
   <div id="tw"><div id="names"><span style="top:52px">文字</span><span style="top:116px">畫面</span><span style="top:158px">聲音</span></div>
-  <div id="tl"><div id="tin"><canvas id="wave" height="192"></canvas><div id="gap" hidden></div><div id="clips"></div><div id="head"></div></div></div></div>
+  <div id="tl"><div id="tin"><canvas id="wave" height="192"></canvas><div id="gap" hidden></div><div id="box" hidden></div><div id="clips"></div><div id="head"></div></div></div></div>
 </section>
 </div>
 <div id="menu" role="menu" hidden></div>
@@ -575,7 +579,7 @@ function loop(now){requestAnimationFrame(loop);if(exporting)return;
   if(dirty){dirty=false;segLive();compose(cg,cv.width,cv.height,time,vid);if(!playing)marks();$('head').style.transform=`translateX(${time*pps()}px)`;$('clock').textContent=fmt(time)+' / '+fmt(S.dur)}
   if(!playing)thumbs(now)}
 function bbox(c){const L=lay(c,cv.width,cv.height),[a,b]=off(c,time);return[(c.x+a)*cv.width,(c.y+b)*cv.height,L.w+16,L.h+16]}
-function marks(){const c=cur();if(!c||time<c.start||time>=c.start+c.dur)return;const[x,y,w,h]=bbox(c);cg.save();cg.setTransform(1,0,0,1,x,y);cg.rotate(c.rot*Math.PI/180);cg.strokeStyle='#ff4b33';cg.lineWidth=2;cg.setLineDash([8,6]);cg.strokeRect(-w/2,-h/2,w,h);cg.restore();if(guide.x||guide.y){cg.fillStyle='#ff4b33';if(guide.x)cg.fillRect(cv.width/2-1,0,2,cv.height);if(guide.y)cg.fillRect(0,cv.height/2-1,cv.width,2)}}
+function marks(){for(const c of chosen()){if(time<c.start||time>=c.start+c.dur)continue;const[x,y,w,h]=bbox(c);cg.save();if(c.id!==sel)cg.globalAlpha=.6;cg.setTransform(1,0,0,1,x,y);cg.rotate(c.rot*Math.PI/180);cg.strokeStyle='#ff4b33';cg.lineWidth=2;cg.setLineDash([8,6]);cg.strokeRect(-w/2,-h/2,w,h);cg.restore()}if(guide.x||guide.y){cg.fillStyle='#ff4b33';if(guide.x)cg.fillRect(cv.width/2-1,0,2,cv.height);if(guide.y)cg.fillRect(0,cv.height/2-1,cv.width,2)}}
 let guide={},drag=null,pickT=false,tracking=false;
 /* 追蹤畫面上的一點 */
 async function track(c,px,py){if(!c||tracking)return;tracking=true;exporting=true;const F=15,k=320/Math.max(cv.width,cv.height),w=Math.round(cv.width*k),h=Math.round(cv.height*k),q=mkc();q.width=w;q.height=h;const g=q.getContext('2d',{willReadFrequently:true}),R=11,SR=16,keep=time;
@@ -592,9 +596,9 @@ async function track(c,px,py){if(!c||tracking)return;tracking=true;exporting=tru
   }finally{tracking=false;exporting=false;seek(keep);if(vid)await seekV(vid,keep);dirty=true}}
 const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
 cv.onpointerdown=e=>{const[px,py]=pt(e);if(pickT){pickT=false;cv.style.cursor='';track(cur(),px,py);return}const hit=[...S.clips].reverse().find(c=>{if(time<c.start||time>=c.start+c.dur)return;const[x,y,w,h]=bbox(c),dx=px*cv.width-x,dy=py*cv.height-y,a=-c.rot*Math.PI/180;return Math.abs(dx*Math.cos(a)-dy*Math.sin(a))<w/2+10&&Math.abs(dx*Math.sin(a)+dy*Math.cos(a))<h/2+10});
-  if(!hit){if(playing)play(false);else pick(null);return}play(false);pick(hit.id);drag=[hit.x-px,hit.y-py];cv.setPointerCapture(e.pointerId)};
-cv.onpointermove=e=>{if(!drag)return;const c=cur();if(!c)return;const[px,py]=pt(e);let x=clamp(px+drag[0]),y=clamp(py+drag[1]);guide={x:Math.abs(x-.5)<.012,y:Math.abs(y-.5)<.016};c.x=guide.x?.5:x;c.y=guide.y?.5:y;dirty=true};
-cv.onpointerup=cv.onpointercancel=()=>{if(drag){drag=null;guide={};edited();commit();dirty=true}};
+  if(!hit){if(playing)play(false);else pick(null);return}play(false);if(picks.size>1&&picks.has(hit.id)){sel=hit.id;fill();drawClips();dirty=true}else pick(hit.id);drag=[hit.x-px,hit.y-py];drag.o=chosen().map(o=>[o,o.x,o.y]);drag.p=[px,py];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag)return;const c=cur();if(!c)return;const[px,py]=pt(e);if(!drag.mv&&Math.hypot((px-drag.p[0])*cv.clientWidth,(py-drag.p[1])*cv.clientHeight)<3)return;drag.mv=1;let x=clamp(px+drag[0]),y=clamp(py+drag[1]);guide={x:Math.abs(x-.5)<.012,y:Math.abs(y-.5)<.016};const[,x0,y0]=drag.o.find(o=>o[0]===c),lim=(d,i)=>clamp(d,-Math.min(...drag.o.map(o=>o[i])),1-Math.max(...drag.o.map(o=>o[i]))),dx=lim((guide.x?.5:x)-x0,1),dy=lim((guide.y?.5:y)-y0,2);for(const[o,a,b]of drag.o){o.x=a+dx;o.y=b+dy}dirty=true};
+cv.onpointerup=cv.onpointercancel=()=>{if(drag){const d=drag;drag=null;guide={};if(d.mv){edited();commit()}else if(picks.size>1)pick(sel);dirty=true}};
 
 /* ---------- 匯入 ---------- */
 let sayT;function say(m,ms=6000){const n=$('note');n.textContent=m;n.hidden=false;clearTimeout(sayT);sayT=setTimeout(()=>n.hidden=true,ms)}
@@ -696,7 +700,12 @@ $('tl').oncontextmenu=e=>{e.preventDefault();if(tap)return;play(false);const d=e
   menu.textContent='';for(const[t,k,f,ok]of I){const b=document.createElement('button'),q=document.createElement('kbd');b.setAttribute('role','menuitem');b.append(t);q.textContent=k;b.append(q);b.disabled=!ok;b.onclick=()=>{shutMenu();f()};menu.append(b)}
   menu.hidden=false;menu.style.left=Math.max(4,Math.min(e.clientX,innerWidth-menu.offsetWidth-8))+'px';menu.style.top=Math.max(4,Math.min(e.clientY,innerHeight-menu.offsetHeight-8))+'px'};
 addEventListener('pointerdown',e=>{if(!menu.contains(e.target))shutMenu()},true);addEventListener('blur',shutMenu);
-{let on=0;const w=$('wave'),at=e=>seek((e.clientX-$('tin').getBoundingClientRect().left)/pps());w.onpointerdown=e=>{if(e.button)return;on=1;document.activeElement?.blur?.();if(playing)play(false);const g=gapAt(e);if(g){pick(null);gap=g;btns()}else if(gap){gap=null;btns()}at(e);w.setPointerCapture(e.pointerId)};w.onpointermove=e=>on&&at(e);w.onpointerup=w.onpointercancel=()=>on=0}
+/* 在文字軌的空白處拖曳：框選。點一下則是移動播放位置 */
+{let on=0,m=null,raf=0;const w=$('wave'),B=$('box'),tl=$('tl'),xy=e=>{const r=$('tin').getBoundingClientRect();return[(e.clientX-r.left)/pps(),clamp(e.clientY-r.top,24,104)]},
+ draw=()=>{const[t,y]=xy(m.e),p=pps(),a=clamp(Math.min(t,m.t),0,S.dur),b=clamp(Math.max(t,m.t),0,S.dur),y0=Math.min(y,m.y),y1=Math.max(y,m.y);B.hidden=false;B.style.cssText=`left:${a*p}px;width:${(b-a)*p}px;top:${y0}px;height:${y1-y0}px`;
+  const n=new Set(m.keep);for(const d of $('clips').children){const c=S.clips.find(c=>c.id===+d.dataset.id),q=parseFloat(d.style.top);if(c&&c.start<b&&endOf(c)>a&&q<y1&&q+24>y0)n.add(c.id)}if(n.size!==picks.size||[...n].some(i=>!picks.has(i))){picks=n;if(!n.has(sel))sel=S.clips.filter(c=>n.has(c.id)).sort(byS)[0]?.id??null;fill();drawClips();dirty=true}},
+ roll=()=>{if(!m?.mv)return;const r=tl.getBoundingClientRect(),d=m.e.clientX>r.right-24?1:m.e.clientX<r.left+24?-1:0;if(d){tl.scrollLeft+=d*10;draw()}raf=requestAnimationFrame(roll)},
+ stop=()=>{on=0;cancelAnimationFrame(raf);const k=m;m=null;B.hidden=true;return k},at=e=>seek((e.clientX-$('tin').getBoundingClientRect().left)/pps());w.onpointerdown=e=>{if(e.button)return;on=1;document.activeElement?.blur?.();if(playing)play(false);const[t,y]=xy(e),yy=e.clientY-$('tin').getBoundingClientRect().top;if(e.pointerType!=='touch'&&yy>=24&&yy<=104){m={t,y,x:e.clientX,cy:e.clientY,e,keep:e.shiftKey||e.ctrlKey||e.metaKey?[...picks]:[]};w.setPointerCapture(e.pointerId);return}tapAt(e)};const tapAt=e=>{const g=gapAt(e);if(g){pick(null);gap=g;btns()}else if(gap){gap=null;btns()}at(e);if(on)w.setPointerCapture(e.pointerId)};w.onpointermove=e=>{if(m){m.e=e;if(!m.mv&&Math.hypot(e.clientX-m.x,e.clientY-m.cy)>4){m.mv=1;gap=null;roll()}if(m.mv)draw()}else if(on)at(e)};w.onpointerup=w.onpointercancel=e=>{const k=stop();if(!k)return;if(k.mv){if(picks.size){pan('side');if(picks.size>1)say(`已選取 ${picks.size} 句。可以一起拖曳、複製、刪除，或在文字後製面板一次修改。`,4000)}btns()}else if(e.type==='pointerup'&&!k.keep.length)tapAt(k.e)}}
 $('tl').onscroll=()=>drawWave();$('zoom').oninput=()=>{const x=time;drawWave();drawClips();$('tl').scrollLeft=x*pps()-$('tl').clientWidth/2;dirty=true};
 $('play').onclick=()=>play();
 
@@ -716,20 +725,20 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)');let thT=0;const TH={...
 function thumbs(now){const F=!tabs.fxp.hidden,Q=!tabs.shp.hidden;if(now-thT<40||$('props').hidden||!(F||Q)||!$('side').offsetParent&&!$('side').offsetWidth)return;const key=F?'fx':'shapes';if(calm.matches&&thT&&thK===key)return;thK=key;thT=now;const t=calm.matches?1.2:(now/1000)%2.35,sd=tabs[F?'fxp':'shp'].getBoundingClientRect(),c0=cur();document.querySelectorAll('#'+key+' button').forEach(b=>{const r=b.getBoundingClientRect();if(r.bottom<Math.max(0,sd.top)||r.top>Math.min(innerHeight,sd.bottom))return;const c=b.firstChild,g=c.getContext('2d');g.clearRect(0,0,216,120);const o={...TH,id:5,text:'夏の空',dur:2.3,font:'kaku',size:42,track:4,shade:'none'};if(F)o.fx=b.dataset.fx;else Object.assign(o,{text:'空',size:34,fx:'hush',flow:0,shape:b.dataset.shape,shCol:c0?.shCol,shMode:c0?.shMode,shN:c0?.shN||2,shW:9,shSize:b.dataset.shape==='ripple'?150:115});drawClip(g,o,t,216,120)})}
 let thK='';
 const PF=['text','sub','font','col','acc','size','track','speed','rot','shade','vert','start','dur','occ','occT','blend','alpha','amb','tx','ty','lead','skew','flow','beat','shCol','shMode','shSize','shW','shN','shSpin','shA'],NUM=/^(shSize|shW|shN|shSpin|shA|lead|skew|flow|beat|size|track|speed|rot|start|dur|occT|alpha|amb|tx|ty)$/;
-function fill(){const c=cur();$('props').hidden=!c;$('nosel').hidden=!!c;if(!c)return;for(const k of PF){const e=$('c-'+k);if(document.activeElement===e&&/text|sub|start|dur/.test(k))continue;e.value=k==='vert'?(c.vert?1:0):/start|dur/.test(k)?+c[k].toFixed(2):c[k]}
-  $('o-size').textContent=c.size;$('o-shSize').textContent=c.shSize+'%';$('o-shW').textContent=c.shW;$('o-shN').textContent=c.shN;$('o-shSpin').textContent=c.shSpin;$('o-shA').textContent=c.shA+'%';$('shopt').hidden=c.shape==='none';$('l-push').hidden=c.fx!=='push';document.querySelectorAll('[data-shape]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.shape===c.shape));$('o-track').textContent=c.track+'%';$('o-speed').textContent=c.speed+'×';$('o-rot').textContent=c.rot+'°';$('o-occT').textContent=c.occT+'%';$('o-alpha').textContent=c.alpha+'%';$('o-amb').textContent=c.amb+'%';$('o-tx').textContent=c.tx+'°';$('o-ty').textContent=c.ty+'°';$('o-skew').textContent=c.skew+'°';$('o-flow').textContent=c.flow+'%';$('o-beat').textContent=c.beat+'%';$('o-lead').textContent=c.lead+' 個字';$('l-lead').hidden=c.fx!=='lead';$('l-occT').hidden=!/dark|light/.test(c.occ);$('untrk').disabled=!c.trk;$('trk').textContent=c.trk?'重新追蹤':'跟著畫面移動';document.querySelectorAll('[data-fx]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fx===c.fx))}
+function fill(){const c=cur();$('props').hidden=!c;$('nosel').hidden=!!c;if(!c)return;const G=chosen(),mu=G.length>1;$('many').hidden=!mu;$('many').textContent=`已選取 ${G.length} 句，在這裡改的設定會一起套用。`;for(const k of['text','sub','start'])$('c-'+k).closest('label').hidden=mu;$('trk').disabled=$('all').disabled=mu;for(const k of PF)$('c-'+k).closest('label').classList.toggle('mix',mu&&G.some(o=>o[k]!==c[k]));for(const k of PF){const e=$('c-'+k);if(document.activeElement===e&&/text|sub|start|dur/.test(k))continue;e.value=k==='vert'?(c.vert?1:0):/start|dur/.test(k)?+c[k].toFixed(2):c[k]}
+  $('o-size').textContent=c.size;$('o-shSize').textContent=c.shSize+'%';$('o-shW').textContent=c.shW;$('o-shN').textContent=c.shN;$('o-shSpin').textContent=c.shSpin;$('o-shA').textContent=c.shA+'%';$('shopt').hidden=c.shape==='none';$('l-push').hidden=c.fx!=='push';document.querySelectorAll('[data-shape]').forEach(b=>b.setAttribute('aria-pressed',G.some(o=>o.shape===b.dataset.shape)));$('o-track').textContent=c.track+'%';$('o-speed').textContent=c.speed+'×';$('o-rot').textContent=c.rot+'°';$('o-occT').textContent=c.occT+'%';$('o-alpha').textContent=c.alpha+'%';$('o-amb').textContent=c.amb+'%';$('o-tx').textContent=c.tx+'°';$('o-ty').textContent=c.ty+'°';$('o-skew').textContent=c.skew+'°';$('o-flow').textContent=c.flow+'%';$('o-beat').textContent=c.beat+'%';$('o-lead').textContent=c.lead+' 個字';$('l-lead').hidden=c.fx!=='lead';$('l-occT').hidden=!/dark|light/.test(c.occ);$('untrk').disabled=!G.some(o=>o.trk);$('trk').textContent=c.trk?'重新追蹤':'跟著畫面移動';document.querySelectorAll('[data-fx]').forEach(b=>b.setAttribute('aria-pressed',G.some(o=>o.fx===b.dataset.fx)))}
 function fillS(){for(const k of['aspect','grade','amt','grain'])$('s-'+k).value=S[k];for(const k of['bars','frame','flash','blur'])$('s-'+k).checked=S[k];$('o-amt').textContent=S.amt+'%';$('o-grain').textContent=S.grain+'%';document.querySelectorAll('[data-mood]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mood===S.mood))}
 function edited(){S.demo=false}
 function refresh(){fill();fillS();sizeCanvas();drawWave();drawClips();allFonts();dirty=true}
 function pick(id){sel=id;picks=new Set(id?[id]:[]);gap=null;if(id)pan('side');fill();drawClips();dirty=true}
-for(const k of PF){const e=$('c-'+k);e.oninput=()=>{const c=cur();if(!c)return;let v=e.value;if(k==='vert')v=v==='1';if(NUM.test(k)){v=parseFloat(v);if(!isFinite(v))return}if(k==='start')v=clamp(v,0,S.dur-.2);if(k==='dur')v=clamp(v,.2,S.dur-c.start);c[k]=v;edited();if(/text|sub|font/.test(k))needFont(c.font,c.text+c.sub);fill();drawClips();dirty=true};e.onchange=()=>commit()}
-$('fx').onclick=e=>{const b=e.target.closest('button'),c=cur();if(!b||!c)return;c.fx=b.dataset.fx;edited();commit();fill();seek(c.start);play(true);prev=c.start+c.dur};
+for(const k of PF){const e=$('c-'+k);e.oninput=()=>{const c=cur();if(!c)return;let v=e.value;if(k==='vert')v=v==='1';if(NUM.test(k)){v=parseFloat(v);if(!isFinite(v))return}if(k==='start')v=clamp(v,0,S.dur-.2);for(const o of/^(text|sub|start)$/.test(k)?[c]:chosen()){o[k]=k==='dur'?clamp(v,.2,Math.max(.2,S.dur-o.start)):v;if(/text|sub|font/.test(k))needFont(o.font,o.text+o.sub)}edited();fill();drawClips();dirty=true};e.onchange=()=>commit()}
+$('fx').onclick=e=>{const b=e.target.closest('button'),c=cur();if(!b||!c)return;for(const o of chosen())o.fx=b.dataset.fx;edited();commit();fill();seek(c.start);play(true);prev=c.start+c.dur};
 let prev=0;setInterval(()=>{if(prev&&playing&&time>=prev){prev=0;play(false);const c=cur();if(c)seek(c.start+c.dur*.5)}else if(!playing)prev=0},30);
 $('trk').onclick=()=>{const c=cur();if(!c)return;play(false);if(time<c.start||time>=c.start+c.dur)seek(c.start+c.dur*.5);pickT=true;cv.style.cursor='crosshair';say('在畫面上點一下要跟著走的東西，選邊緣清楚的地方。按 Esc 取消。',20000);$('stage').scrollIntoView({block:'nearest'})};
-$('untrk').onclick=()=>{const c=cur();if(!c)return;c.trk=null;edited();commit();fill();dirty=true};
+$('untrk').onclick=()=>{const c=cur();if(!c)return;for(const o of chosen())o.trk=null;edited();commit();fill();dirty=true};
 function addClip(o={}){play(false);const m=MOODS[S.mood],st=Math.min(time,S.dur-.5),shp=o.shape,c=mk({text:'新的一句',start:st,dur:Math.min(shp?3:2.5,S.dur-st),fx:m.fx[0],font:m.font,col:m.col,acc:m.acc,shade:m.shade,size:shp?40:m.size,track:m.track,...look(m),...(shp?{occ:'none',blend:'source-over',amb:0,skew:0}:{}),...o});S.clips.push(c);edited();commit();pick(c.id);needFont(c.font,c.text);seek(st+(shp==='ripple'?.5:c.dur*.5));if(shp)tab('shp');else{tab('txt');$('c-text').focus({preventScroll:true});$('c-text').select()}}
 $('add').onclick=()=>addClip();$('adds').onclick=e=>{const b=e.target.closest('button');if(b)addClip(ADDS.find(a=>a[0]===b.dataset.add)[3])};
-$('shapes').onclick=e=>{const b=e.target.closest('button'),c=cur();if(!b||!c)return;c.shape=b.dataset.shape;if(c.shape==='rect')c.shSpin=0;edited();commit();fill();drawClips();if(c.shape!=='none'){seek(c.start);play(true);prev=c.start+c.dur}else dirty=true};
+$('shapes').onclick=e=>{const b=e.target.closest('button'),c=cur();if(!b||!c)return;for(const o of chosen()){o.shape=b.dataset.shape;if(o.shape==='rect')o.shSpin=0}edited();commit();fill();drawClips();if(c.shape!=='none'){seek(c.start);play(true);prev=c.start+c.dur}else dirty=true};
 function cutClip(){const c=cur();if(!c)return;if(time<c.start+.2||time>c.start+c.dur-.2){say('把播放位置移到這句中間，再按分割。');return}const n={...c,id:uid++,start:time,dur:c.start+c.dur-time};c.dur=time-c.start;S.clips.push(n);edited();commit();pick(n.id)}$('cut').onclick=cutClip;
 $('home').onclick=()=>{play(false);seek(0);$('tl').scrollLeft=0};
 function del(close){if(gap&&!picks.size){delGaps();return}play(false);remove(close===1||magOn())}
